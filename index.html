@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="loading-overlay.css">
+  <link rel="stylesheet" href="loading-overlay.css?v=2">
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
   <script>
     var images = [
@@ -23,7 +23,7 @@
     var tips = [
       'In this version of ZS, weapons are earned by killing zombies. You begin with a simple pistol & melee weapon.',
       'You can type !rtd in the chat to roll the dice and get a good (or bad!) outcome.',
-      'Your first kill grants you a syringe for healing. It requires 3 charges to be used. You get +1 charge during Ammo Regen.',
+      'Use your syringe to heal yourself. It requires 3 charges to be used. You get +1 charge during Ammo Regen.',
       'In early game, you get a mini cade kit to help defend a position.',
       'Open the Outpost menu (F1) to check your stats,achievements, missions, equipment and more!',
       'You can earn greencoins by killing players and completing daily missions.',
@@ -43,7 +43,8 @@
     var recentHistory = [];
     var shuffledPool = [];
     var currentImage = null;
-    var currentTipIndex = -1;
+    var recentTipHistory = [];
+    var shuffledTipPool = [];
 
     function shuffleImages(source) {
       var pool = source.slice();
@@ -87,6 +88,33 @@
       return nextImage;
     }
 
+    function rebuildTipPool() {
+      shuffledTipPool = shuffleImages(tips);
+    }
+
+    function getNextTip() {
+      var guard = 0;
+
+      if (!shuffledTipPool.length) {
+        rebuildTipPool();
+      }
+
+      while (shuffledTipPool.length && recentTipHistory.indexOf(shuffledTipPool[0]) !== -1 && guard < tips.length) {
+        shuffledTipPool.push(shuffledTipPool.shift());
+        guard += 1;
+      }
+
+      var nextTip = shuffledTipPool.shift();
+      var tipHistoryLimit = Math.min(4, Math.max(1, tips.length - 1));
+
+      recentTipHistory.push(nextTip);
+      if (recentTipHistory.length > tipHistoryLimit) {
+        recentTipHistory.shift();
+      }
+
+      return nextTip;
+    }
+
     function applyBackground($layer, imagePath) {
       $layer.css('background-image', "url('" + imagePath + "')");
       $layer.removeClass('zooming');
@@ -99,8 +127,7 @@
         return;
       }
 
-      currentTipIndex = (currentTipIndex + 1) % tips.length;
-      $('#loading-tip-text').text(tips[currentTipIndex]);
+      $('#loading-tip-text').text(getNextTip());
     }
 
     function transitionBackground() {
@@ -120,6 +147,7 @@
       var $fade = $('#bg-fade');
 
       rebuildPool();
+      rebuildTipPool();
       currentImage = getNextImage();
       applyBackground($layer, currentImage);
       updateTip();
@@ -148,23 +176,23 @@
         <h2>Humans</h2>
         <p>Survive 20 mins</p>
         <p>Kill zombies to earn new guns</p>
-        <p>Level up your guns to boost their stats</p>
+        <p>Weapons have perk that can be improved with kills / asissts</p>
         <p>Cading :<br>1 kill = Mini cade kit<br>40 kills = Aegis cade kit</p>
       </section>
 
       <section class="panel panel-right">
         <h2>Zombies</h2>
         <p>Kill humans to raise the infliction level</p>
-        <p>Unlock classes over time and/or infliction</p>
+        <p>New classes are unlocked over time/infliction</p>
         <p>Level up your classes to boost their stats</p>
         <p>Instant respawn</p>
       </section>
 
       <section class="panel panel-bottom-center">
         <h3>Mr Green Features</h3>
-        <p>Achievements ( + titles &amp; player icons to unlock)</p>
-        <p>Custom bots</p>
-        <p>Cosmetics &amp; upgrades to buy (with Greencoins)</p>
+        <p>Achievements, titles &amp; player icons to unlock</p>
+        <p>Custom and realistic human & zombie bots</p>
+        <p>Cosmetics &amp; upgrades to improve your style and your gameplay!</p>
         <p>Daily missions (award Greencoins)</p>
       </section>
 
